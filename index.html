@@ -6,7 +6,7 @@
 </head>
 <body style="margin:0">
 <title>הכנה למבחן באנגלית</title>
-<meta name="claude:search" content="An English test-prep app for 4th graders with eight kinds of practice: listening, a word bank, sorting words by topic, matching sentences and pictures, describing and building a character, reading comprehension and reading aloud. Each activity gives a score and a short report. Bright green cards with big buttons, made for a phone.">
+<meta name="claude:search" content="An English test-prep app for 4th graders with eight kinds of practice: listening, a word bank, sorting words by topic, matching sentences and pictures, describing characters and monsters, building a character, reading comprehension and reading aloud. Every word and sentence has a Hebrew translation. Each activity gives a score and a short report.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Varela+Round&display=swap">
 <style>
@@ -237,7 +237,18 @@ main{flex:1;min-height:0;display:flex}
 .pc.on.wrong{border-color:var(--berry);background:var(--berry-soft)}
 .passage{font-family:var(--display);font-weight:500;font-size:clamp(1.05rem,4.8vw,1.3rem);line-height:1.5;background:var(--scene);border-radius:16px;padding:10px 12px;text-align:left;flex:1;min-height:0;overflow-y:auto}
 .passage b{color:var(--leaf);display:block}
+.he{margin:0;text-align:center;font-size:1.1rem;color:var(--sky);font-family:var(--body)}
 @media (max-height:640px){.opt{min-height:48px;padding:6px}.cat{min-height:46px;padding:6px}.chip{min-height:42px;padding:5px}.picbig{font-size:3.2rem;padding:6px}.card{min-height:84px}.pc{width:38px;height:38px;font-size:1.3rem}.fb{min-height:38px}.act{padding:5px 3px}.act .ai{font-size:1.4rem}}
+
+.opt .ohe{display:block;font-family:var(--body);font-size:.8rem;font-weight:400;opacity:.75;margin-top:2px}
+.buildwrap + .he{font-size:.9rem;line-height:1.15;margin-top:-6px}
+
+.cards.two{grid-template-columns:repeat(2,1fr)}
+.card.mon{padding:4px;display:flex;align-items:center;justify-content:center}
+.card.mon svg{max-height:clamp(80px,14vh,120px)}
+.sent2.talk{font-size:1.05rem;line-height:1.35}
+.opts.one{grid-template-columns:1fr}
+.opts.one .opt{font-size:1.1rem;min-height:50px}
 </style>
 
 <div class="wrap">
@@ -303,38 +314,38 @@ const VOCAB = [
 
 /* Part 4: a picture and a sentence — does the sentence fit the picture? */
 const YESNO = [
-  {pic:'☀️😎',     en:'It is sunny.',                     ok:true},
-  {pic:'❄️⛄',     en:'It is warm.',                      ok:false},
-  {pic:'👧👗',     en:'She has a dress.',                 ok:true},
-  {pic:'👦🏀',     en:'He can play football.',            ok:false},
-  {pic:'😴🛏️',    en:'I want to sleep.',                 ok:true},
-  {pic:'🏃‍♂️💨',   en:'He can run.',                      ok:true},
-  {pic:'🧒🧒🏊',   en:'The children are in the pool.',    ok:true},
-  {pic:'👨🧥',     en:'Father has a coat.',               ok:true},
-  {pic:'👩👖',     en:'Mother has a dress.',              ok:false},
-  {pic:'🧦🧦',     en:'I have boots.',                    ok:false},
-  {pic:'🤡😂',     en:'It is funny.',                     ok:true},
-  {pic:'🌨️🧥👢',  en:'It is snowy. I have a coat and boots.', ok:true},
-  {pic:'👦📖',     en:'My brother can read.',             ok:true},
-  {pic:'🍕😋',     en:"I don't want to eat.",             ok:false},
-  {pic:'👂👂',     en:'I have big eyes.',                 ok:false},
-  {pic:'🥶❄️',     en:'It is cold.',                      ok:true}
+  {pic:'☀️😎',     en:'It is sunny.', he:'שמשי.',                     ok:true},
+  {pic:'❄️⛄',     en:'It is warm.', he:'חמים.',                      ok:false},
+  {pic:'👧👗',     en:'She has a dress.', he:'יש לה שמלה.',                 ok:true},
+  {pic:'👦🏀',     en:'He can play football.', he:'הוא יכול לשחק כדורגל.',            ok:false},
+  {pic:'😴🛏️',    en:'I want to sleep.', he:'אני רוצה לישון.',                 ok:true},
+  {pic:'🏃‍♂️💨',   en:'He can run.', he:'הוא יכול לרוץ.',                      ok:true},
+  {pic:'🧒🧒🏊',   en:'The children are in the pool.', he:'הילדים בבריכה.',    ok:true},
+  {pic:'👨🧥',     en:'Father has a coat.', he:'לאבא יש מעיל.',               ok:true},
+  {pic:'👩👖',     en:'Mother has a dress.', he:'לאמא יש שמלה.',              ok:false},
+  {pic:'🧦🧦',     en:'I have boots.', he:'יש לי מגפיים.',                    ok:false},
+  {pic:'🤡😂',     en:'It is funny.', he:'זה מצחיק.',                     ok:true},
+  {pic:'🌨️🧥👢',  en:'It is snowy. I have a coat and boots.', he:'מושלג. יש לי מעיל ומגפיים.', ok:true},
+  {pic:'👦📖',     en:'My brother can read.', he:'אחי יכול לקרוא.',             ok:true},
+  {pic:'🍕😋',     en:"I don't want to eat.", he:'אני לא רוצה לאכול.',             ok:false},
+  {pic:'👂👂',     en:'I have big eyes.', he:'יש לי עיניים גדולות.',                 ok:false},
+  {pic:'🥶❄️',     en:'It is cold.', he:'קר.',                      ok:true}
 ];
 
 /* Part 5: a sentence — which picture fits? (first picture is the right one; the app shuffles) */
 const PICK = [
-  {en:'It is snowy.',                    pics:['❄️⛄','☀️😎','🌧️☔']},
-  {en:'He can play basketball.',         pics:['⛹️🏀','⚽🥅','🏊']},
-  {en:'She has a coat.',                 pics:['👧🧥','👧👗','👧👖']},
-  {en:'The children are in the pool.',   pics:['🧒🧒🏊','🧒🧒⚽','🧒🧒📖']},
-  {en:'I want to sleep.',                pics:['😴🛏️','😋🍽️','🏃💨']},
-  {en:'Mother can read.',                pics:['👩📖','👩🏃','👨📖']},
-  {en:'I have big ears.',                pics:['👂','👃','👀']},
-  {en:'Father can run.',                 pics:['👨🏃','👩🏃','👨😴']},
-  {en:'It is warm and sunny.',           pics:['🌤️😎','❄️🥶','🌧️☔']},
-  {en:'I have socks.',                   pics:['🧦','👢','👕']},
-  {en:'My brother can play football.',   pics:['👦⚽','👦🏀','👦📖']},
-  {en:'The boy has a funny nose.',       pics:['👦👃😂','👦👂','👦👄']}
+  {en:'It is snowy.', he:'מושלג.',                    pics:['❄️⛄','☀️😎','🌧️☔']},
+  {en:'He can play basketball.', he:'הוא יכול לשחק כדורסל.',         pics:['⛹️🏀','⚽🥅','🏊']},
+  {en:'She has a coat.', he:'יש לה מעיל.',                 pics:['👧🧥','👧👗','👧👖']},
+  {en:'The children are in the pool.', he:'הילדים בבריכה.',   pics:['🧒🧒🏊','🧒🧒⚽','🧒🧒📖']},
+  {en:'I want to sleep.', he:'אני רוצה לישון.',                pics:['😴🛏️','😋🍽️','🏃💨']},
+  {en:'Mother can read.', he:'אמא יכולה לקרוא.',                pics:['👩📖','👩🏃','👨📖']},
+  {en:'I have big ears.', he:'יש לי אוזניים גדולות.',                pics:['👂','👃','👀']},
+  {en:'Father can run.', he:'אבא יכול לרוץ.',                 pics:['👨🏃','👩🏃','👨😴']},
+  {en:'It is warm and sunny.', he:'חמים ושמשי.',           pics:['🌤️😎','❄️🥶','🌧️☔']},
+  {en:'I have socks.', he:'יש לי גרביים.',                   pics:['🧦','👢','👕']},
+  {en:'My brother can play football.', he:'אחי יכול לשחק כדורגל.',   pics:['👦⚽','👦🏀','👦📖']},
+  {en:'The boy has a funny nose.', he:'לילד יש אף מצחיק.',       pics:['👦👃😂','👦👂','👦👄']}
 ];
 
 /* Parts 6–7: people to describe and to build */
@@ -354,29 +365,127 @@ const SKY  = [{k:'sunny', e:'☀️', s:'It is sunny.'}, {k:'snowy', e:'❄️',
 /* Part 8: short passages with questions */
 const PASSAGES = [
   {title:'A Snowy Day', icon:'❄️',
+   he:['זה יום מושלג.','קר.','לדן יש מעיל ומגפיים.','לדן יש אח.','קוראים לו טום.','טום לא רוצה לשחק בשלג.','הוא רוצה לישון.','דן וטום אוכלים ארוחת צהריים עם אמא.','אבא מצחיק.'],
    text:['It is a snowy day.','It is cold.','Dan has a coat and boots.','Dan has a brother.','His name is Tom.',
          'Tom does not want to play in the snow.','He wants to sleep.','Dan and Tom eat lunch with Mother.','Father is funny.'],
    qs:[
-     {q:'It is sunny.',                      a:['No','Yes']},
-     {q:'Dan has a coat and boots.',         a:['Yes','No']},
-     {q:'Tom is Dan\'s brother.',            a:['Yes','No']},
-     {q:'Tom wants to play in the snow.',    a:['No','Yes']},
-     {q:'Who is funny?',                     a:['Father','Mother','Tom']},
-     {q:'What does Tom want?',               a:['to sleep','to eat','to run']}
+     {q:'It is sunny.', he:'שמשי.',                      a:['No','Yes']},
+     {q:'Dan has a coat and boots.', he:'לדן יש מעיל ומגפיים.',         a:['Yes','No']},
+     {q:'Tom is Dan\'s brother.', he:'טום הוא האח של דן.',            a:['Yes','No']},
+     {q:'Tom wants to play in the snow.', he:'טום רוצה לשחק בשלג.',    a:['No','Yes']},
+     {q:'Who is funny?', he:'מי מצחיק?',                     a:['Father','Mother','Tom']},
+     {q:'What does Tom want?', he:'מה טום רוצה?',               a:['to sleep','to eat','to run']}
    ]},
   {title:'At the Pool', icon:'🏊',
+   he:['זה יום חמים ושמשי.','הילדים בבריכה.','מיה ליד הבריכה עם אמא שלה.','למיה יש כובע מצחיק.','מיה רוצה לשחק כדורגל.','אמא שלה לא יכולה לשחק.','היא רוצה לקרוא ספר.','"בסדר," אומרת מיה.','"אני יכולה לשחק עם החברים שלי."'],
    text:['It is a warm and sunny day.','The children are at the pool.','Mia is near the pool with her mother.',
          'Mia has a funny hat.','Mia wants to play football.','Her mother can\'t play.','She wants to read a book.',
          '"Okay," says Mia.','"I can play with my friends."'],
    qs:[
-     {q:'It is a snowy day.',                a:['No','Yes']},
-     {q:'The children are at the pool.',     a:['Yes','No']},
-     {q:'Mia has a funny hat.',              a:['Yes','No']},
-     {q:'Mother wants to play football.',    a:['No','Yes']},
-     {q:'What does Mother want?',            a:['to read a book','to sleep','to eat']},
-     {q:'Who can play with Mia?',            a:['her friends','her mother','her father']}
+     {q:'It is a snowy day.', he:'זה יום מושלג.',                a:['No','Yes']},
+     {q:'The children are at the pool.', he:'הילדים בבריכה.',     a:['Yes','No']},
+     {q:'Mia has a funny hat.', he:'למיה יש כובע מצחיק.',              a:['Yes','No']},
+     {q:'Mother wants to play football.', he:'אמא רוצה לשחק כדורגל.',    a:['No','Yes']},
+     {q:'What does Mother want?', he:'מה אמא רוצה?',            a:['to read a book','to sleep','to eat']},
+     {q:'Who can play with Mia?', he:'מי יכול לשחק עם מיה?',            a:['her friends','her mother','her father']}
    ]}
 ];
+
+/* Hebrew for the answers of the reading questions */
+const ANS_HE = {'Yes':'כן','No':'לא','Father':'אבא','Mother':'אמא','Tom':'טום','to sleep':'לישון','to eat':'לאכול','to run':'לרוץ',
+  'to read a book':'לקרוא ספר','her friends':'החברים שלה','her mother':'אמא שלה','her father':'אבא שלה'};
+/* Hebrew for the character sentences */
+const PEOPLE_HE = {boy:'זה ילד.', girl:'זו ילדה.', father:'זה אבא.', mother:'זו אמא.'};
+const ITEM_HE = {shirt:'חולצה', dress:'שמלה', coat:'מעיל', pants:'מכנסיים', boots:'מגפיים', socks:'גרביים', sunny:'שמשי.', snowy:'מושלג.'};
+
+/* ===== words and questions from the book pages (sh words, "Do you want…?", monsters, Word Time) ===== */
+const BOOK = [
+  {en:'shop',    he:'חנות',      pic:'🏪', cat:'sh'}, {en:'short',  he:'קצר',      pic:'📏', cat:'sh'},
+  {en:'fish',    he:'דג',        pic:'🐟', cat:'sh'}, {en:'sheep',  he:'כבשה',     pic:'🐑', cat:'sh'},
+  {en:'shoes',   he:'נעליים',    pic:'👟', cat:'sh'}, {en:'English',he:'אנגלית',   pic:'🔤', cat:'sh'},
+  {en:'she',     he:'היא',       pic:'👧', cat:'sh'}, {en:'shirt',  he:'חולצה',    pic:'👕', cat:'sh'},
+  {en:'pants',   he:'מכנסיים',   pic:'👖', cat:'wear'}, {en:'boots', he:'מגפיים',  pic:'👢', cat:'wear'},
+  {en:'dress',   he:'שמלה',      pic:'👗', cat:'wear'}, {en:'wear',  he:'ללבוש',   pic:'🧥', cat:'wear'},
+  {en:'socks',   he:'גרביים',    pic:'🧦', cat:'wear'}, {en:'sandals',he:'סנדלים', pic:'🩴', cat:'wear'},
+  {en:'new',     he:'חדש',       pic:'✨', cat:'wear'}, {en:'Do you want…?', he:'אתה רוצה…? / את רוצה…?', pic:'❓', cat:'wear'},
+  {en:'Yes, I do.', he:'כן, אני רוצה.', pic:'👍', cat:'wear'}, {en:'No, I don\'t.', he:'לא, אני לא רוצה.', pic:'👎', cat:'wear'},
+  {en:'white',   he:'לבן',       pic:'⚪', cat:'color'}, {en:'black', he:'שחור',    pic:'⚫', cat:'color'},
+  {en:'gray',    he:'אפור',      pic:'🩶', cat:'color'}, {en:'blue',  he:'כחול',    pic:'🔵', cat:'color'},
+  {en:'brown',   he:'חום',       pic:'🟤', cat:'color'}, {en:'yellow',he:'צהוב',    pic:'🟡', cat:'color'},
+  {en:'eye',     he:'עין',       pic:'👁️', cat:'face'}, {en:'eyes',  he:'עיניים',  pic:'👀', cat:'face'},
+  {en:'nose',    he:'אף',        pic:'👃', cat:'face'}, {en:'mouth', he:'פה',      pic:'👄', cat:'face'},
+  {en:'big',     he:'גדול',      pic:'🐘', cat:'face'}, {en:'tall',  he:'גבוה',    pic:'🦒', cat:'face'},
+  {en:'sky',     he:'שמיים',     pic:'🌌', cat:'home'}, {en:'cloud', he:'ענן',     pic:'☁️', cat:'home'},
+  {en:'mother',  he:'אמא',       pic:'👩', cat:'home'}, {en:'father',he:'אבא',     pic:'👨', cat:'home'},
+  {en:'picture', he:'תמונה',     pic:'🖼️', cat:'home'}, {en:'home',  he:'בית',     pic:'🏠', cat:'home'},
+  {en:'too',     he:'גם',        pic:'➕', cat:'home'}, {en:'sleep', he:'לישון',   pic:'😴', cat:'home'},
+  {en:'bed',     he:'מיטה',      pic:'🛏️', cat:'home'}, {en:'nice',  he:'נחמד, יפה', pic:'😊', cat:'home'},
+  {en:'funny',   he:'מצחיק',     pic:'😂', cat:'home'}, {en:'There\'s…', he:'יש…', pic:'👉', cat:'home'}
+];
+// "Circle the picture": a short talk, then the right picture (first) and a wrong one
+const DIALOGS = [
+  {lines:['Do you want white pants?','Yes, I want white pants.'], he:'אתה רוצה מכנסיים לבנים? כן, אני רוצה מכנסיים לבנים.', pics:['⚪👖','⚪👕']},
+  {lines:['Do you want white shoes?','No, I don\'t.','Do you want black shoes?','Yes, I do.'], he:'אתה רוצה נעליים לבנות? לא. אתה רוצה נעליים שחורות? כן.', pics:['⚫👟','⚪👟']},
+  {lines:['Do you want a new shirt?','Yes, I do. I want new pants too.'], he:'את רוצה חולצה חדשה? כן. אני רוצה גם מכנסיים חדשים.', pics:['👕👖','👕']},
+  {lines:['Do you want socks?','No, I don\'t want socks. I have sandals.'], he:'אתה רוצה גרביים? לא, אני לא רוצה גרביים. יש לי סנדלים.', pics:['🩴','🧦']},
+  {lines:['Do you want a dress?','Yes, I want a yellow dress.'], he:'את רוצה שמלה? כן, אני רוצה שמלה צהובה.', pics:['🟡👗','🔵👗']},
+  {lines:['Do you want boots?','No, I don\'t. I want shoes.'], he:'אתה רוצה מגפיים? לא. אני רוצה נעליים.', pics:['👟','👢']},
+  {lines:['Do you want blue pants?','No, I don\'t.','Do you want black pants?','Yes, I do.'], he:'אתה רוצה מכנסיים כחולים? לא. אתה רוצה מכנסיים שחורים? כן.', pics:['⚫👖','🔵👖']},
+  {lines:['Do you want a fish?','No, I don\'t. I want a sheep.'], he:'אתה רוצה דג? לא. אני רוצה כבשה.', pics:['🐑','🐟']}
+].map(d => ({...d, en: d.lines.join(' ')}));
+// "Write yes or no" + Word Time: what does the sentence mean? (first is right)
+const MEAN = [
+  {en:'I have a nice home.',          he:['יש לי בית נחמד.','יש לי מיטה נחמדה.','אין לי בית.']},
+  {en:'I sleep in a big bed.',        he:['אני ישן במיטה גדולה.','אני ישן בבית גדול.','אני רוצה מיטה גדולה.']},
+  {en:'My mother is funny.',          he:['אמא שלי מצחיקה.','אבא שלי מצחיק.','אמא שלי גבוהה.']},
+  {en:'My father is tall.',           he:['אבא שלי גבוה.','אבא שלי מצחיק.','אמא שלי גבוהה.']},
+  {en:'My mother is at home.',        he:['אמא שלי בבית.','אמא שלי בחנות.','אבא שלי בבית.']},
+  {en:'There\'s a cloud in the sky.', he:['יש ענן בשמיים.','יש שמש בשמיים.','אין עננים בשמיים.']},
+  {en:'I have a picture of my father.', he:['יש לי תמונה של אבא שלי.','יש לי תמונה של אמא שלי.','אבא שלי בתמונה גדולה.']},
+  {en:'She has a short dress.',       he:['יש לה שמלה קצרה.','יש לה חולצה קצרה.','יש לו שמלה ארוכה.']},
+  {en:'I want new pants too.',        he:['אני רוצה גם מכנסיים חדשים.','אני לא רוצה מכנסיים חדשים.','יש לי מכנסיים חדשים.']},
+  {en:'I have sandals.',              he:['יש לי סנדלים.','יש לי גרביים.','אני רוצה סנדלים.']},
+  {en:'Do you want black shoes?',     he:['אתה רוצה נעליים שחורות?','יש לך נעליים שחורות?','אתה רוצה נעליים לבנות?']},
+  {en:'The sheep is in the shop.',    he:['הכבשה בחנות.','הדג בחנות.','הכבשה בבית.']},
+  {en:'She can speak English.',       he:['היא יכולה לדבר אנגלית.','הוא יכול לדבר אנגלית.','היא לא מדברת אנגלית.']},
+  {en:'Zorg has a big mouth too.',    he:['גם לזורג יש פה גדול.','לזורג יש פה קטן.','גם לזורג יש אף גדול.']}
+];
+// monsters: names and colors (Hebrew forms: male, female, female plural)
+const MON_NAMES = [['Mork','מורק'],['Dash','דאש'],['Gorzo','גורזו'],['Zorg','זורג'],['Blip','בליפ'],['Tiko','טיקו']];
+const MCOL = {
+  gray:  {hex:'#8e959c', m:'אפור', f:'אפורה', fp:'אפורות'},
+  blue:  {hex:'#2f7fe0', m:'כחול', f:'כחולה', fp:'כחולות'},
+  black: {hex:'#1f2328', m:'שחור', f:'שחורה', fp:'שחורות'},
+  brown: {hex:'#8a5a2b', m:'חום',  f:'חומה',  fp:'חומות'},
+  yellow:{hex:'#f2c418', m:'צהוב', f:'צהובה', fp:'צהובות'},
+  red:   {hex:'#e0413b', m:'אדום', f:'אדומה', fp:'אדומות'}
+};
+// the book's words join the word list (sort topics where they fit; 'sh' words are heard against each other)
+(() => {
+  const CAT = {shoes:'clothes', shirt:'clothes', pants:'clothes', boots:'clothes', dress:'clothes', socks:'clothes', sandals:'clothes',
+               wear:'verbs', sleep:'verbs', eye:'body', sky:'weather', cloud:'weather', mother:'family', father:'family'};
+  BOOK.forEach(b => {
+    if (VOCAB.some(v => v.en === b.en)) return;
+    const w = {en:b.en, he:b.he, pic:b.pic}; if (CAT[b.en]) w.cat = CAT[b.en]; if (b.cat === 'sh') w.snd = 'sh';
+    VOCAB.push(w);
+  });
+  VOCAB.forEach(v => { if (['shirt','shoes'].includes(v.en)) v.snd = 'sh'; });
+})();
+// picture + sentence (yes / no), in the book's words
+YESNO.push(
+  {pic:'🐑🏪', en:'The sheep is in the shop.', he:'הכבשה בחנות.', ok:true},
+  {pic:'☁️🌌', en:'There\'s a cloud in the sky.', he:'יש ענן בשמיים.', ok:true},
+  {pic:'😴🛏️', en:'I sleep in a big bed.', he:'אני ישן במיטה גדולה.', ok:true},
+  {pic:'👩😂', en:'My mother is funny.', he:'אמא שלי מצחיקה.', ok:true},
+  {pic:'🏠😊', en:'I have a nice home.', he:'יש לי בית נחמד.', ok:true},
+  {pic:'🟡👗', en:'She has a yellow dress.', he:'יש לה שמלה צהובה.', ok:true},
+  {pic:'🩴', en:'I have socks.', he:'יש לי גרביים.', ok:false},
+  {pic:'⚫👟', en:'I have white shoes.', he:'יש לי נעליים לבנות.', ok:false},
+  {pic:'🐟', en:'I have a sheep.', he:'יש לי כבשה.', ok:false},
+  {pic:'🔵👖', en:'I want black pants.', he:'אני רוצה מכנסיים שחורים.', ok:false}
+);
+// "Circle the picture": the short talks join the sentence → picture activity
+PICK.push(...DIALOGS);
 
 /* ---------- the child's details (asked once, kept on this phone) ---------- */
 let PROFILE = null;
@@ -743,6 +852,12 @@ function speak(text, rate){
 const sample = (a, n) => shuffled(a).slice(0, n);
 const enSpan = t => `<span dir="ltr" lang="en">${esc(t)}</span>`;
 const hearBtn = (id, label='🔊') => `<button class="tool" id="${id}">${label}</button>`;
+// 💡 shows the Hebrew translation under the sentence; a right answer shows it by itself
+const trBtn = () => `<button class="tool" id="trb">💡 עברית</button>`;
+const heLine = he => `<p class="he" id="heT" hidden>${esc(he)}</p>`;
+function bindTr(){ if ($('trb')) $('trb').onclick = () => { $('heT').hidden = !$('heT').hidden; }; }
+function showHe(){ if ($('heT')) $('heT').hidden = false; }
+function describeHe(p){ return [PEOPLE_HE[p.who.k], `${p.who.pr==='He' ? 'יש לו' : 'יש לה'} ${ITEM_HE[p.top.k]} ו${ITEM_HE[p.feet.k]}.`, ITEM_HE[p.sky.k]].join(' '); }
 
 /* ---------- the activities ---------- */
 const ACTS = [
@@ -750,8 +865,8 @@ const ACTS = [
   {id:'bank',   icon:'🔤', he:'מחסן מילים',       sub:'מילה ופירוש',          make:() => mkBank(3)},
   {id:'sort',   icon:'🗂️', he:'מיון לנושאים',     sub:'לפי נושאים',      make:() => mkSort(12)},
   {id:'yesno',  icon:'✅', he:'תמונה ומשפט',      sub:'כן או לא', make:() => mkYesNo(10)},
-  {id:'pick',   icon:'🖼️', he:'משפט לתמונה',      sub:'בוחרים תמונה',      make:() => mkPick(8)},
-  {id:'desc',   icon:'🧍', he:'תיאור דמות',       sub:'מי מתאים?',     make:() => mkDesc(6)},
+  {id:'pick',   icon:'🖼️', he:'משפט לתמונה',      sub:'בוחרים תמונה',      make:() => mkPick(10)},
+  {id:'desc',   icon:'🧍', he:'תיאור דמות',       sub:'מי מתאים?',     make:() => mkDesc(8)},
   {id:'build',  icon:'🎨', he:'בונים דמות',       sub:'לפי המשפטים',    make:() => mkBuild(5)},
   {id:'reading',icon:'📖', he:'הבנת הנקרא',       sub:'קטע ושאלות',            make:() => mkReading()},
   {id:'say',    icon:'🎤', he:'קריאה בקול',       sub:'עם מיקרופון',   say:true}
@@ -763,7 +878,7 @@ function saveBest(id, pct){ if (!(id in BEST) || pct > BEST[id]){ BEST[id] = pct
 /* ---------- round makers ---------- */
 function mkListen(n){
   return sample(VOCAB, n).map(w => {
-    const same = VOCAB.filter(v => v!==w && v.cat && v.cat===w.cat);
+    const same = VOCAB.filter(v => v!==w && (w.snd ? v.snd===w.snd : (v.cat && v.cat===w.cat)));
     const rest = VOCAB.filter(v => v!==w && !same.includes(v));
     const others = sample(same, 2).concat(sample(rest, 3)).slice(0, 3);
     return {type:'listen', key:w.en, w, opts: shuffled([w, ...others])};
@@ -800,6 +915,46 @@ function nearPerson(p){
   return randPerson();
 }
 function mkDesc(n){
+  const mons = Math.ceil(n/2);
+  return shuffled(mkMon(mons).concat(mkPeople(n-mons)));
+}
+/* monsters: a random one, a sentence about two of its features, and two that differ in one of them */
+function randMon(){
+  const c = Object.keys(MCOL);
+  return {n:pick([1,2,3]), ec:pick(['gray','blue','black','brown','yellow','red']), nc:pick(c), big:Math.random()<.5, mc:pick(c),
+          body:pick(['#9be37a','#f7a6c9','#8fd3f4','#ffd27a','#c7a8f2'])};
+}
+const NUM = ['','one','two','three'], NUMHE = ['','','שתי','שלוש'];
+const monEyes = m => m.n===1 ? `one ${m.ec} eye` : `${NUM[m.n]} ${m.ec} eyes`;
+const monEyesHe = m => m.n===1 ? `עין ${MCOL[m.ec].f} אחת` : `${NUMHE[m.n]} עיניים ${MCOL[m.ec].fp}`;
+function mkMon(n){
+  const names = shuffled(MON_NAMES);
+  return Array.from({length:n}, (_,i) => {
+    const m = randMon(), [name, nameHe] = names[i % names.length];
+    const kind = pick(['eyes+nose','mouth','eyes+mouth','nose+mouth']);
+    let en, he, keys;
+    if (kind==='eyes+nose'){ en = `${name} has a ${m.nc} nose and ${monEyes(m)}.`; he = `ל${nameHe} יש אף ${MCOL[m.nc].m} ו${monEyesHe(m)}.`; keys=['eyes','nose']; }
+    else if (kind==='mouth'){ en = `${name} has a ${m.big?'big':'small'} mouth. It's ${m.mc}.`; he = `ל${nameHe} יש פה ${m.big?'גדול':'קטן'}. הוא ${MCOL[m.mc].m}.`; keys=['size','mouth']; }
+    else if (kind==='eyes+mouth'){ en = `${name} has ${monEyes(m)}. It has a ${m.big?'big':'small'} ${m.mc} mouth.`; he = `ל${nameHe} יש ${monEyesHe(m)}. יש לו פה ${m.big?'גדול':'קטן'} ${MCOL[m.mc].m}.`; keys=['eyes','size','mouth']; }
+    else { en = `${name} has a ${m.nc} nose and a ${m.big?'big':'small'} mouth.`; he = `ל${nameHe} יש אף ${MCOL[m.nc].m} ופה ${m.big?'גדול':'קטן'}.`; keys=['nose','size']; }
+    const wrong = key => { const x = {...m}; const c = Object.keys(MCOL);
+      if (key==='eyes'){ if (Math.random()<.5) x.n = pick([1,2,3].filter(k=>k!==m.n)); else x.ec = pick(c.filter(k=>k!==m.ec)); }
+      if (key==='nose') x.nc = pick(c.filter(k=>k!==m.nc));
+      if (key==='size') x.big = !m.big;
+      if (key==='mouth') x.mc = pick(c.filter(k=>k!==m.mc));
+      x.body = pick(['#9be37a','#f7a6c9','#8fd3f4','#ffd27a','#c7a8f2']); return x; };
+    const k1 = pick(keys), k2 = pick(keys.filter(k=>k!==k1));
+    return {type:'mon', key:en, en, he, opts: shuffled([{m, ok:true}, {m:wrong(k1)}, {m:wrong(k2)}])};
+  });
+}
+function monSVG(m){
+  const xs = m.n===1 ? [50] : m.n===2 ? [36,64] : [28,50,72];
+  const eyes = xs.map(x => `<line x1="${x}" y1="30" x2="${x}" y2="16" stroke="#333" stroke-width="2.5"/><circle cx="${x}" cy="14" r="9" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="${x}" cy="14" r="5" fill="${MCOL[m.ec].hex}"/>`).join('');
+  const mouth = m.big ? `<ellipse cx="50" cy="74" rx="22" ry="11" fill="${MCOL[m.mc].hex}" stroke="#333" stroke-width="2"/>`
+                      : `<ellipse cx="50" cy="74" rx="8" ry="5" fill="${MCOL[m.mc].hex}" stroke="#333" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><ellipse cx="50" cy="60" rx="38" ry="34" fill="${m.body}" stroke="#333" stroke-width="2"/>${eyes}<circle cx="50" cy="54" r="7" fill="${MCOL[m.nc].hex}" stroke="#333" stroke-width="2"/>${mouth}</svg>`;
+}
+function mkPeople(n){
   return Array.from({length:n}, (_,i) => {
     const p = randPerson(), a = nearPerson(p); let b = nearPerson(p);
     for (let t=0; t<20 && (sameP(a,b) || sameP(b,p)); t++) b = nearPerson(p);
@@ -809,11 +964,14 @@ function mkDesc(n){
 function mkBuild(n){ return Array.from({length:n}, (_,i) => ({type:'build', key:'build'+i, p: randPerson()})); }
 function mkReading(which){
   const list = which===undefined ? PASSAGES : [PASSAGES[which]];
-  return list.flatMap((ps,pi) => ps.qs.map((q,qi) => ({type:'reading', key:`${ps.title}: ${q.q}`, ps, q, qi, opts: shuffled(q.a.map((t,i)=>({t, ok:i===0})))})));
+  const qs = list.flatMap((ps,pi) => ps.qs.map((q,qi) => ({type:'reading', key:`${ps.title}: ${q.q}`, ps, q, qi, opts: shuffled(q.a.map((t,i)=>({t, ok:i===0})))})));
+  return qs.concat(mkMean(which===undefined ? 6 : 3));
 }
+// what does the sentence mean? (Word Time / "Write yes or no" sentences)
+function mkMean(n){ return sample(MEAN, n).map(s => ({type:'mean', key:s.en, s, opts: shuffled(s.he.map((t,i)=>({t, ok:i===0})))})); }
 // the sample test: a little of every part, in the test's order
 function mkExam(){
-  return [...mkListen(4), ...mkBank(1), ...mkSort(5), ...mkYesNo(4), ...mkPick(4), ...mkDesc(3), ...mkBuild(2), ...mkReading(Math.floor(Math.random()*2))];
+  return [...mkListen(4), ...mkBank(1), ...mkSort(5), ...mkYesNo(4), ...mkPick(4), ...mkDesc(3), ...mkBuild(2), ...mkReading(Math.floor(Math.random()*2))].filter(r => r.type!=='mean').concat(mkMean(2));
 }
 
 /* ---------- start screen: activities ---------- */
@@ -850,6 +1008,7 @@ function showRound(){
   $('bar').style.width = (R.i/R.rounds.length*100)+'%';
   r.first = null;
   RENDER[r.type](r);
+  bindTr();
   if ($('home')) $('home').onclick = startScreen;
 }
 const footer = () => `<div class="fb" id="fb"></div><div class="foot" id="foot"><button class="btn ghost sm" id="home">→ לתפריט</button><span></span></div>`;
@@ -857,6 +1016,7 @@ const footer = () => `<div class="fb" id="fb"></div><div class="foot" id="foot">
 function answer(r, ok, rightText){
   if (r.first === null){ r.first = ok; if (ok) R.got += 1; else R.misses.push(r.key); }
   if (ok){
+    showHe();
     $('fb').innerHTML = `<p class="msg good">${r.first ? pick([`נכון ${KID()}! 🎉`,`מצוין! ⭐`,`כל הכבוד! 👏`,`בדיוק! 🏆`]) : `נכון! הפעם הצלחת 👍`}${rightText ? `<br><small>${rightText}</small>` : ''}</p>`;
     nextBtn(true);
   } else {
@@ -878,7 +1038,7 @@ const RENDER = {
   listen(r){
     screen(`<p class="prompt">🎧 ${G('תקשיב','תקשיבי')} ו${G('בחר','בחרי')} את המילה ששמעת</p>
       <div class="center1"><button class="bigear" id="ear">🔊</button><button class="tool" id="slow">🐢 לאט</button></div>
-      <div class="opts" dir="ltr">${r.opts.map((o,i)=>`<button class="opt en" data-i="${i}" lang="en">${esc(o.en)}</button>`).join('')}</div>
+      <div class="opts" dir="ltr">${r.opts.map((o,i)=>`<button class="opt en" data-i="${i}" lang="en">${esc(o.en)}<small class="ohe" dir="rtl" lang="he">${esc(o.he)}</small></button>`).join('')}</div>
       ${footer()}`);
     const say = rate => speak(r.w.en, rate);
     $('ear').onclick = () => say(); $('slow').onclick = () => say(.5);
@@ -927,7 +1087,8 @@ const RENDER = {
   // 3. sorting by topic
   sort(r){
     screen(`<p class="prompt">🗂️ לאיזה נושא שייכת המילה?</p>
-      <div class="center1"><span class="word1" dir="ltr" lang="en">${esc(r.w.en)}</span>${hearBtn('ear')}</div>
+      <div class="center1"><span class="word1" dir="ltr" lang="en">${esc(r.w.en)}</span>${hearBtn('ear')}${trBtn()}</div>
+      ${heLine(r.w.he)}
       <div class="cats">${Object.entries(CATS).map(([k,c])=>`<button class="cat" data-k="${k}"><span>${c.icon}</span>${c.he}</button>`).join('')}</div>
       ${footer()}`);
     $('ear').onclick = () => speak(r.w.en);
@@ -942,7 +1103,8 @@ const RENDER = {
   yesno(r){
     screen(`<p class="prompt">✅ המשפט מתאים לתמונה?</p>
       <div class="picbig">${r.y.pic}</div>
-      <div class="center1"><span class="sent2" dir="ltr" lang="en">${esc(r.y.en)}</span>${hearBtn('ear')}</div>
+      <div class="center1"><span class="sent2" dir="ltr" lang="en">${esc(r.y.en)}</span>${hearBtn('ear')}${trBtn()}</div>
+      ${heLine(r.y.he)}
       <div class="yn"><button class="opt" data-v="1">👍 Yes · כן</button><button class="opt" data-v="0">👎 No · לא</button></div>
       ${footer()}`);
     $('ear').onclick = () => speak(r.y.en);
@@ -950,14 +1112,16 @@ const RENDER = {
       const ok = (b.dataset.v==='1') === r.y.ok;
       b.classList.add(ok ? 'right' : 'wrong'); b.disabled = true;
       if (ok) app.querySelectorAll('.yn .opt').forEach(x=>x.disabled=true);
+      if (ok) showHe();
       answer(r, ok, ok ? (r.y.ok ? 'המשפט מתאים לתמונה' : 'המשפט לא מתאים לתמונה') : '');
     });
   },
   // 5. sentence → picture
   pick(r){
     screen(`<p class="prompt">🖼️ ${G('בחר','בחרי')} את התמונה שמתאימה למשפט</p>
-      <div class="center1"><span class="sent2" dir="ltr" lang="en">${esc(r.p.en)}</span>${hearBtn('ear')}</div>
-      <div class="cards">${r.opts.map((o,i)=>`<button class="card" data-i="${i}">${o.pic}</button>`).join('')}</div>
+      <div class="center1"><span class="sent2 ${r.p.lines?'talk':''}" dir="ltr" lang="en">${r.p.lines ? r.p.lines.map(esc).join('<br>') : esc(r.p.en)}</span>${hearBtn('ear')}${trBtn()}</div>
+      ${heLine(r.p.he)}
+      <div class="cards ${r.p.pics.length===2?'two':''}">${r.opts.map((o,i)=>`<button class="card" data-i="${i}">${o.pic}</button>`).join('')}</div>
       ${footer()}`);
     $('ear').onclick = () => speak(r.p.en);
     app.querySelectorAll('.card').forEach(b => b.onclick = () => {
@@ -970,7 +1134,8 @@ const RENDER = {
   // 6. description → which character
   desc(r){
     screen(`<p class="prompt">🧍 איזו דמות מתאימה לתיאור?</p>
-      <div class="descbox" dir="ltr" lang="en">${describe(r.p).map(esc).join(' ')} ${hearBtn('ear')}</div>
+      <div class="descbox" dir="ltr" lang="en">${describe(r.p).map(esc).join(' ')} ${hearBtn('ear')} ${trBtn()}</div>
+      ${heLine(describeHe(r.p))}
       <div class="cards">${r.opts.map((o,i)=>`<button class="card person" data-i="${i}">${personHTML(o.p)}</button>`).join('')}</div>
       ${footer()}`);
     $('ear').onclick = () => speak(describe(r.p).join(' '));
@@ -981,12 +1146,42 @@ const RENDER = {
       answer(r, ok);
     });
   },
+  // 6b. monster description → which monster
+  mon(r){
+    screen(`<p class="prompt">👾 איזו מפלצת מתאימה לתיאור?</p>
+      <div class="descbox" dir="ltr" lang="en">${esc(r.en)} ${hearBtn('ear')} ${trBtn()}</div>
+      ${heLine(r.he)}
+      <div class="cards">${r.opts.map((o,i)=>`<button class="card mon" data-i="${i}">${monSVG(o.m)}</button>`).join('')}</div>
+      ${footer()}`);
+    $('ear').onclick = () => speak(r.en);
+    app.querySelectorAll('.card').forEach(b => b.onclick = () => {
+      const ok = !!r.opts[+b.dataset.i].ok;
+      b.classList.add(ok ? 'right' : 'wrong'); b.disabled = true;
+      if (ok) app.querySelectorAll('.card').forEach(x=>x.disabled=true);
+      answer(r, ok);
+    });
+  },
+  // 8b. what does the sentence mean?
+  mean(r){
+    screen(`<p class="prompt">📖 מה פירוש המשפט?</p>
+      <div class="center1"><span class="sent2" dir="ltr" lang="en">${esc(r.s.en)}</span>${hearBtn('ear')}</div>
+      <div class="opts one">${r.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>
+      ${footer()}`);
+    $('ear').onclick = () => speak(r.s.en);
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const ok = r.opts[+b.dataset.i].ok;
+      b.classList.add(ok ? 'right' : 'wrong'); b.disabled = true;
+      if (ok) app.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      answer(r, ok);
+    });
+  },
   // 7. build the character the sentences describe (instead of drawing it)
   build(r){
     const ch = {who:null, top:null, feet:null, sky:null};
     const row = (key, list, label) => `<div class="brow"><span class="bl">${label}</span>${list.map((x,i)=>`<button class="pc" data-k="${key}" data-i="${i}">${x.e}</button>`).join('')}</div>`;
     screen(`<p class="prompt">🎨 ${G('בנה','בני')} את הדמות לפי המשפטים</p>
-      <div class="buildwrap"><div class="descbox" dir="ltr" lang="en">${describe(r.p).map(esc).join(' ')} ${hearBtn('ear')}</div><div class="preview" id="pv"></div></div>
+      <div class="buildwrap"><div class="descbox" dir="ltr" lang="en">${describe(r.p).map(esc).join(' ')} ${hearBtn('ear')} ${trBtn()}</div><div class="preview" id="pv"></div></div>
+      ${heLine(describeHe(r.p))}
       <div class="rows">${row('who',PEOPLE,'מי?')}${row('top',TOPS,'לובש')}${row('feet',FEET,'ברגליים')}${row('sky',SKY,'מזג אוויר')}</div>
       <div class="fb" id="fb"></div>
       <div class="foot" id="foot"><button class="btn ghost sm" id="home">→ לתפריט</button><button class="btn" id="check" disabled>בדיקה ✔️</button></div>`);
@@ -1017,11 +1212,22 @@ const RENDER = {
   // 8. reading comprehension: the passage stays on top, one question at a time
   reading(r){
     screen(`<div class="passage" dir="ltr" lang="en"><b>${r.ps.icon} ${esc(r.ps.title)}</b> ${r.ps.text.map(esc).join(' ')}</div>
-      <div class="center1">${hearBtn('ear','🔊 להקשיב לקטע')}</div>
-      <div class="center1"><span class="sent2 q" dir="ltr" lang="en">${r.qi+1}. ${esc(r.q.q)}</span></div>
+      <div class="center1">${hearBtn('ear','🔊 להקשיב לקטע')}<button class="tool" id="psTr">💡 תרגום הקטע</button></div>
+      <div class="center1"><span class="sent2 q" dir="ltr" lang="en">${r.qi+1}. ${esc(r.q.q)}</span>${trBtn()}</div>
+      ${heLine(`${r.q.he} (${r.opts.map(o=>`${o.t} = ${ANS_HE[o.t]||''}`).join(' · ')})`)}
       <div class="opts ${r.opts.length===2?'two':''}" dir="ltr">${r.opts.map((o,i)=>`<button class="opt en" data-i="${i}" lang="en">${esc(o.t)}</button>`).join('')}</div>
       ${footer()}`);
     $('ear').onclick = () => speak(r.ps.text.join(' '), .7);
+    // the passage switches between English and Hebrew
+    let heMode = false;
+    $('psTr').onclick = () => {
+      heMode = !heMode;
+      const box = app.querySelector('.passage');
+      box.dir = heMode ? 'rtl' : 'ltr'; box.lang = heMode ? 'he' : 'en';
+      box.innerHTML = `<b>${r.ps.icon} ${esc(r.ps.title)}</b> ${(heMode ? r.ps.he : r.ps.text).map(esc).join(' ')}`;
+      box.style.textAlign = heMode ? 'right' : 'left';
+      $('psTr').textContent = heMode ? '🔤 חזרה לאנגלית' : '💡 תרגום הקטע';
+    };
     app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const ok = r.opts[+b.dataset.i].ok;
       b.classList.add(ok ? 'right' : 'wrong'); b.disabled = true;
