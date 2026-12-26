@@ -875,6 +875,39 @@ let BEST = {};
 try{ BEST = JSON.parse(localStorage.getItem('examBest')||'{}') || {}; }catch(_){}
 function saveBest(id, pct){ if (!(id in BEST) || pct > BEST[id]){ BEST[id] = pct; try{ localStorage.setItem('examBest', JSON.stringify(BEST)); }catch(_){} } }
 
+
+/* ---------- help log: which hints were used, on what, and where he hesitated ---------- */
+let HELP = {};
+try{ HELP = JSON.parse(localStorage.getItem('examHelp1')||'{}') || {}; }catch(_){}
+function saveHelp(){ try{ localStorage.setItem('examHelp1', JSON.stringify(HELP)); }catch(_){} }
+let SES = {tr:[], hear:[], slow:[], ps:[], rt:[], fw:[]};
+const FAST_MS = 3000;   // an answer faster than this counts as quick
+const HESITATE_MS = 15000;
+function curKey(){
+  if (R && R.rounds && R.rounds[R.i]) return R.rounds[R.i].key;
+  if (typeof cur !== 'undefined' && cur && cur.item) return cur.item.en;
+  return null;
+}
+function logHelp(kind, key){
+  key = key || curKey(); if (!key) return;
+  const h = HELP[key] = HELP[key] || {tr:0, hear:0, slow:0, ps:0};
+  h[kind] = (h[kind]||0) + 1; h.last = new Date().toISOString().slice(0,10); saveHelp();
+  if (!SES[kind].includes(key)) SES[kind].push(key);
+  if (R && R.rounds && R.rounds[R.i]){ const r = R.rounds[R.i]; r.help = r.help || {}; r.help[kind] = (r.help[kind]||0) + 1; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button'); if (!b) return;
+  if (b.id==='trb' && $('heT') && $('heT').hidden) logHelp('tr');
+  else if (b.id==='tr' && $('he') && $('he').hidden) logHelp('tr');
+  else if (b.id==='psTr' && /תרגום/.test(b.textContent)) logHelp('ps');
+  else if (b.id==='ear' || b.id==='hear' || b.id==='slow') logHelp('hear');
+}, true);
+const short = k => k.length > 38 ? k.slice(0, 36) + '…' : k;
+function topHelped(n){
+  return Object.entries(HELP).map(([k,h]) => [k, (h.tr||0)*2 + (h.ps||0)*2 + (h.slow||0)*2 + (h.hear||0)])
+    .filter(x => x[1] >= 2).sort((a,b) => b[1]-a[1]).slice(0, n).map(x => short(x[0]));
+}
+
 /* ---------- round makers ---------- */
 function mkListen(n){
   return sample(VOCAB, n).map(w => {
@@ -997,6 +1030,7 @@ function startScreen(){
 let R = null;   // {act, rounds, i, got, total, misses}
 function run(act, rounds){
   stopReading();
+  SES = {tr:[], hear:[], slow:[], ps:[], rt:[], fw:[]};
   R = {act, rounds, i:0, got:0, total: rounds.reduce((s,r)=>s+(r.pts||1),0), misses:[]};
   $('ttl').textContent = `${act.icon} ${act.he}`;
   showRound();
@@ -1006,7 +1040,7 @@ function showRound(){
   const r = R.rounds[R.i];
   $('count').textContent = `${R.i+1} מתוך ${R.rounds.length}`;
   $('bar').style.width = (R.i/R.rounds.length*100)+'%';
-  r.first = null;
+  r.first = null; r.t0 = Date.now(); r.help = {};
   RENDER[r.type](r);
   bindTr();
   if ($('home')) $('home').onclick = startScreen;
@@ -1014,7 +1048,8 @@ function showRound(){
 const footer = () => `<div class="fb" id="fb"></div><div class="foot" id="foot"><button class="btn ghost sm" id="home">→ לתפריט</button><span></span></div>`;
 // record the first try, show feedback; on a right answer move on
 function answer(r, ok, rightText){
-  if (r.first === null){ r.first = ok; if (ok) R.got += 1; else R.misses.push(r.key); }
+  if (r.first === null && r.t0){ const ms = Date.now() - r.t0; SES.rt.push({ok, ms}); if (ms < FAST_MS && !ok) SES.fw.push(r.key); }
+  if (r.first === null){ r.first = ok; if (ok){ R.got += 1; if (Date.now() - r.t0 > HESITATE_MS) logHelp('slow', r.key); } else R.misses.push(r.key); }
   if (ok){
     showHe();
     $('fb').innerHTML = `<p class="msg good">${r.first ? pick([`נכון ${KID()}! 🎉`,`מצוין! ⭐`,`כל הכבוד! 👏`,`בדיוק! 🏆`]) : `נכון! הפעם הצלחת 👍`}${rightText ? `<br><small>${rightText}</small>` : ''}</p>`;
@@ -1239,14 +1274,21 @@ const RENDER = {
 function personHTML(p){ return `<span class="pvsky">${p.sky.e}</span><span class="pvwho">${p.who.e}</span><span class="pvit">${p.top.e}${p.feet.e}</span>`; }
 
 /* ---------- summary + report ---------- */
+function reportCode(miss, pct){
+  const d = {v: 1, sc: pct, m: miss.map(short), t: SES.tr.map(short), p: SES.ps.length, s: SES.slow.map(short), h: SES.hear.length, top: topHelped(6),
+    n: SES.rt.length, a: SES.rt.length ? Math.round(SES.rt.reduce((x,y)=>x+y.ms,0)/SES.rt.length/100)/10 : 0,
+    fr: SES.rt.filter(x=>x.ok && x.ms<FAST_MS).length, fw: SES.fw.map(short)};
+  try{ return '#v1-' + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/=+$/,''); }catch(_){ return ''; }
+}
 function summary(){
   $('bar').style.width = '100%'; $('count').textContent = 'סיום!';
   const pct = Math.round(100*R.got/R.total);
   saveBest(R.act.id, pct);
   const miss = [...new Set(R.misses)];
   const msg = pct>=90 ? `🌟 מצוין ${KID()}! ${G('אתה','את')} ${G('מוכן','מוכנה')} למבחן.` : pct>=75 ? `👏 יפה מאוד, ${KID()}! עוד קצת תרגול וזה יהיה מושלם.` : `💪 כדאי לתרגל שוב, ${KID()}. כל תרגול מקרב אותך!`;
+  const cheer = pct>=90 ? `🌟 ${KID()} ${G('מצליח','מצליחה')} מאוד, ${G('ממשיך','ממשיכה')} ככה בדרך למבחן!` : pct>=75 ? `👏 התקדמות יפה מאוד! עוד קצת תרגול וזה שם.` : `💪 ${KID()} ${G('מתאמן ומשתפר','מתאמנת ומשתפרת')} מסבב לסבב!`;
   const report = [`📝 דוח הכנה למבחן באנגלית – ${KID()}`, `📅 ${new Date().toLocaleDateString('he-IL')}`, `${R.act.icon} ${R.act.he}`,
-    `⭐ ציון: ${pct}% (${R.got} מתוך ${R.total} נכון בניסיון ראשון)`, miss.length ? `לתרגול נוסף: ${miss.join(' · ')}` : 'הכול נכון בניסיון ראשון! 🌟', '', 'genulogic ©'].join('\n');
+    `⭐ ${R.got} מתוך ${R.total} נכון בניסיון ראשון (${pct}%)`, cheer, '', reportCode(miss, pct), '', 'genulogic ©'].join('\n');
   const num = PROFILE && intlPhone(PROFILE.phone);
   screen(`<div class="faces">🏆</div>
     <h2 style="font-size:1.4rem">${R.act.icon} ${R.act.he}: ${pct}%</h2>
@@ -1264,7 +1306,7 @@ let story = null;
 function sayStart(){
   const list = shuffled(VOCAB).map(v => ({en: v.en, he: v.he, pic: v.pic}));
   story = {title:'קריאה בקול', lines:list};
-  R = null; results = []; mode = 'prac';
+  R = null; results = []; mode = 'prac'; SES = {tr:[], hear:[], slow:[], ps:[], rt:[], fw:[]};
   $('ttl').textContent = '🎤 קריאה בקול';
   if (!micReady && !BLOCKED){
     screen(`<p class="note info" style="margin:auto 0">קודם מאשרים מיקרופון: לוחצים על הכפתור, ובחלון שקופץ בוחרים "אפשר".</p>
